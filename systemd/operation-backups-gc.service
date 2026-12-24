@@ -1,0 +1,16 @@
+[Unit]
+Description=Expire AI-selected local operation backups after seven days
+Wants=time-sync.target
+After=local-fs.target time-sync.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/bin/operation-backup gc --apply
+TimeoutStartSec=15min
+UMask=0077
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+# Keep the real mount topology visible to the helper's bind/network mount guard.
+

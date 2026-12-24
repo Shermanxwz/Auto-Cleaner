@@ -1,0 +1,11 @@
+[Unit]
+Description=Check seven-day operation backup expiry every five minutes
+
+[Timer]
+OnCalendar=*:0/5
+Persistent=true
+AccuracySec=1s
+Unit=operation-backups-gc.service
+
+[Install]
+WantedBy=timers.target

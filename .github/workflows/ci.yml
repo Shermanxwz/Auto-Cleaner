@@ -1,0 +1,28 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y shellcheck jq lsof ripgrep
+      - run: shellcheck -x -P libexec:tests:extras install.sh bin/*.sh libexec/*.sh extras/*.sh tests/*.sh
+      - run: python3 -m compileall -q libexec extras integrations memorybridge-backup-gc tests
+      - run: sudo bash tests/run-all.sh
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Exercise native Windows filesystem fixtures
+        shell: powershell
+        run: ./tests/test-windows.ps1

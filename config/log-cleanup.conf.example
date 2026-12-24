@@ -1,0 +1,47 @@
+# /etc/log-cleanup/log-cleanup.conf — sourced by log-cleanup.sh as root.
+# Must be owned by root and not writable by group/others, or the run aborts.
+# Use `: "${VAR:=value}"` for scalars so one-off environment overrides win.
+# Every value is validated before anything is deleted.
+
+# --- Retention -------------------------------------------------------------
+# : "${JOURNAL_RETENTION:=30d}"            # journald vacuum (d or h)
+# : "${APP_LOG_RETENTION_DAYS:=30}"        # used by the default log rules
+# : "${ROOT_CACHE_RETENTION_DAYS:=30}"     # used by the default cache rules
+# : "${ROOT_TEMP_RETENTION_DAYS:=7}"       # used by the default temp rules
+# : "${DOCKER_PRUNE_AGE:=168h}"            # stopped containers / unused networks
+# : "${DOCKER_IMAGE_RETENTION_DAYS:=30}"   # observed-unused grace for images
+# : "${DOCKER_CACHE_AGE:=336h}"            # buildx cache idle age
+# : "${DOCKER_CACHE_BUDGET_AGE:=48h}"      # min idle age for budget eviction
+# : "${DOCKER_CACHE_MAX_USED_SPACE:=2GB}"  # buildx cache budget (MB or GB)
+
+# --- Steps (1 = on, 0 = off) ------------------------------------------------
+# : "${ENABLE_JOURNAL_VACUUM:=1}"
+# : "${ENABLE_TMPFILES_CLEAN:=1}"
+# : "${ENABLE_PACKAGE_CACHE_CLEAN:=1}"     # apt-get clean / dnf clean all
+# : "${ENABLE_NPM_CACHE_CLEAN:=1}"
+# : "${NPM_CACHE_DIR:=$CLEANER_ROOT_HOME/.npm}"
+# : "${ENABLE_PNPM_STORE_PRUNE:=1}"
+# : "${PNPM_STORE_DIR:=$CLEANER_ROOT_HOME/.local/share/pnpm/store}"
+# : "${UV_CACHE_DIR_PATH:=$CLEANER_ROOT_HOME/.cache/uv}" # pruned with `uv cache prune --ci`
+# : "${ENABLE_DOCKER_CLEAN:=1}"
+
+# --- Clock -------------------------------------------------------------------
+# Nothing is deleted until timedatectl reports NTPSynchronized=yes. A VM whose
+# RTC holds local time boots hours ahead until NTP corrects it.
+# : "${CLOCK_SYNC_REQUIRED:=1}"
+# : "${CLOCK_SYNC_WAIT_SECONDS:=900}"
+
+# --- Direct file deletion -----------------------------------------------------
+# The only directories whose files are ever deleted by age. Format:
+#   name|absolute-path|days|name-glob|require-atime(0/1)|prune-empty-dirs(0/1)|excluded,children
+# * files must be older than <days> by mtime (and atime when require-atime=1)
+# * *.lock files and hard-linked files are always kept; symlinked roots refused
+# * system roots (/, /etc, /root, /var/lib, ...) and PROTECTED_TREES are refused
+# Defining CLEAN_RULES replaces the built-in list below entirely.
+# CLEAN_RULES=(
+#     "root-cache-retention|$CLEANER_ROOT_HOME/.cache|30|*|1|1|uv,ms-playwright"
+#     "npm-log-retention|$CLEANER_ROOT_HOME/.npm/_logs|30|*.log|0|0|"
+# )
+
+# Trees no rule may be inside of or contain (backups, credentials, data).
+# PROTECTED_TREES=(/var/lib/my-backups /srv/data)

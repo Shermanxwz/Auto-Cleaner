@@ -1,0 +1,3 @@
+external-sources=true
+# Test doubles override functions that the sourced helpers call.
+disable=SC2329,SC2317

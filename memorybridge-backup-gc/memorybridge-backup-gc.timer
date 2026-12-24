@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily safe local backup residue collection
+
+[Timer]
+OnCalendar=*-*-* 04:30:00
+RandomizedDelaySec=5min
+Persistent=true
+Unit=memorybridge-backup-gc.service
+
+[Install]
+WantedBy=timers.target

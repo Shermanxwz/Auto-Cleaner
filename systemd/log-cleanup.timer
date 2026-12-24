@@ -1,0 +1,13 @@
+[Unit]
+Description=Weekly conservative host cleanup
+
+[Timer]
+# Override per host with: systemctl edit log-cleanup.timer
+OnCalendar=Sun *-*-* 03:00:00
+RandomizedDelaySec=10min
+Persistent=true
+AccuracySec=1min
+Unit=log-cleanup.service
+
+[Install]
+WantedBy=timers.target

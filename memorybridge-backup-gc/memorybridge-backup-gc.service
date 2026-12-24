@@ -1,0 +1,25 @@
+[Unit]
+Description=Conservative local MemoryBridge backup residue garbage collection
+Documentation=https://github.com/Shermanxwz/Auto-Cleaner
+After=docker.service time-sync.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/bin/python3 -B /usr/local/sbin/memorybridge-backup-gc.py --apply
+TimeoutStartSec=15min
+Nice=15
+IOSchedulingClass=idle
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+# /opt/qdrant/snapshots: removing snapshot folders of deleted collections only;
+# live snapshots are always deleted through the Qdrant API.
+ReadWritePaths=/var/lib/memorybridge-repair /var/lib/memorybridge-backup/staging /var/lib/qdrant-archive-backup/staging /opt/qdrant/snapshots /var/lib/memorybridge-backup-gc /run/lock
+# Docker socket plus the local Qdrant API only.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost

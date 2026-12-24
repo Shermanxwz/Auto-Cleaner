@@ -1,0 +1,17 @@
+[Unit]
+Description=Conservative weekly host and development cache cleanup
+Documentation=https://github.com/Shermanxwz/Auto-Cleaner
+# Age-based deletion needs a corrected clock; the script also waits for NTP sync.
+Wants=time-sync.target
+After=local-fs.target time-sync.target docker.service snapd.service
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/bin/log-cleanup.sh
+StandardOutput=append:/var/log/log-cleanup.log
+StandardError=inherit
+TimeoutStartSec=1h
+Nice=10
+IOSchedulingClass=idle
+UMask=0027

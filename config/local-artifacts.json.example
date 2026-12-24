@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "retention_days": 7,
+  "npx_retention_days": 30,
+  "native_caches": [],
+  "npx_roots": [],
+  "repositories": [],
+  "scratch_roots": ["/tmp", "/var/tmp"]
+}
